@@ -12,8 +12,7 @@ export default function TeacherPage() {
   const sessionId = 'demo'
   const [user, setUser] = useState<any | null>(null)
   const [comments, setComments] = useState<any[]>([])
-  const [latest, setLatest] = useState<any | null>(null)
-  const latestRef = useRef<any | null>(null)
+  const [overlayComments, setOverlayComments] = useState<any[]>([])
   const [lectures, setLectures] = useState<Lecture[]>(mockLectures)
   const [currentLectureId, setCurrentLectureId] = useState<string>(mockLectures[0].id)
   const [isAddOpen, setIsAddOpen] = useState(false)
@@ -40,11 +39,7 @@ export default function TeacherPage() {
         const data = await res.json()
         if (!mounted) return
         setComments(data)
-        const newest = data && data.length ? data[data.length - 1] : null
-        if (newest && newest.id !== latestRef.current?.id) {
-          latestRef.current = newest
-          setLatest(newest)
-        }
+        setOverlayComments(data.slice(-3))
       } catch (e) {}
     }
     fetchComments()
@@ -180,7 +175,7 @@ export default function TeacherPage() {
             <div className="rounded-[28px] bg-white p-4 shadow-[0_20px_60px_rgba(15,23,42,0.06)] ring-1 ring-slate-200">
               <div className="rounded-[24px] border border-slate-200 bg-slate-50 p-3 relative overflow-hidden">
                 <img src={currentLecture.slides[currentSlide]} alt={`slide-${currentSlide+1}`} className="w-full h-[420px] rounded-[20px] object-contain bg-white" />
-                <PopupComments comment={latest} />
+                <PopupComments comments={overlayComments} />
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <button className="rounded-2xl bg-sky-500 px-4 py-2 text-sm text-white transition hover:bg-sky-600" onClick={() => setSlideIndex(currentSlide - 1)}>
